@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מגירת החלומות</title>
+<meta name="claude:search" content="מגירת החלומות היא יומן חלומות קולי בעברית. מקליטים חלום בבוקר, נותנים לו שם ודירוג של 1 עד 10 כוכבים, ופותחים מגירה שמסודרת מהחלום הטוב לגרוע. Voice dream journal.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0b6e78;--turq:#22c1c9;--sky:#d8f6f8;--white:#fff;--orange:#ff9f43;--ink:#12474d}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky),#f6feff 60%,var(--white)) fixed;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.5}
+main{max-width:460px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));text-align:center}
+h1{font-size:2rem;color:var(--deep);margin-bottom:4px}
+h2{font-size:1.3rem;color:var(--deep)}
+.card{background:var(--white);border-radius:24px;padding:20px;box-shadow:0 8px 24px #0b6e7818;margin-top:16px}
+.primary{background:var(--deep);color:#fff;border-radius:99px;padding:14px 32px;font-weight:700}
+.soft{background:var(--sky);border-radius:99px;padding:10px 20px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+<style>
+#rec{width:230px;height:230px;border-radius:50%;margin:36px auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 35% 30%,#6fe3e8,var(--turq) 55%,#139aa5);color:#fff;font-size:1.4rem;font-weight:700;box-shadow:0 0 0 14px #22c1c92e,0 14px 34px #0b6e7840}
+#rec.on{background:var(--orange);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 30px #ff9f4322}}
+#time{font-size:1.5rem;min-height:2rem;font-variant-numeric:tabular-nums}
+#open{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:10px 12px;box-shadow:0 6px 18px #0b6e7833;font-size:.8rem;font-weight:700}
+#open svg{display:block;margin:0 auto 2px}
+#alt{display:inline-block;margin-top:12px;text-decoration:underline;font-size:.95rem;cursor:pointer}
+</style>
+<h1>מגירת החלומות</h1>
+<p>בוקר טוב ☀️ מה חלמת הלילה?</p>
+<button id="rec">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+<span id="recText">הקלטת חלום</span>
+</button>
+<div id="time" aria-live="polite"></div>
+<label id="alt">או הקלטה דרך הטלפון / בחירת קובץ שמע<input id="file" type="file" accept="audio/*" capture hidden></label>
+<button id="open">
+<svg width="44" height="44" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="34" rx="6" fill="#22c1c9"/><rect x="9" y="13" width="30" height="11" rx="3" fill="#fff"/><rect x="9" y="27" width="30" height="11" rx="3" fill="#fff"/><circle cx="24" cy="18.5" r="2.5" fill="#ff9f43"/><circle cx="24" cy="32.5" r="2.5" fill="#ff9f43"/></svg>
+פתח מגירה
+</button>
+</section>
+
+<section id="save" hidden>
+<style>
+audio{width:100%;margin:12px 0}
+#name{width:100%;font:inherit;padding:12px 16px;border:2px solid var(--turq);border-radius:16px;margin:8px 0 16px;text-align:center;color:var(--ink);background:#fff}
+#stars{display:grid;grid-template-columns:repeat(5,1fr);direction:ltr;margin:8px 0}
+#stars button{font-size:2.3rem;color:#c5e4e7;line-height:1.3}
+#stars button.lit{color:var(--orange)}
+.row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+</style>
+<h1>החלום שלך 🌙</h1>
+<div class="card">
+<audio id="preview" controls></audio>
+<label for="name">שם החלום</label>
+<input id="name" maxlength="60" placeholder="למשל: טסתי מעל הים">
+<p>כמה היה טוב? (1 הכי גרוע, 10 הכי טוב)</p>
+<div id="stars"></div>
+<b id="score">עוד לא דירגת</b>
+<div class="row"><button class="primary" id="keep">שמירה למגירה</button><button class="soft" id="discard">ביטול</button></div>
+</div>
+</section>
+
+<section id="drawer" hidden>
+<style>
+.dream{text-align:right}
+.dream header{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.dream h2{overflow-wrap:anywhere}
+.badge{white-space:nowrap;font-weight:700}
+.badge i{font-style:normal;color:var(--orange)}
+.dream small{display:block;margin:4px 0 10px;opacity:.75}
+.dream .row{justify-content:flex-start;margin-top:0}
+</style>
+<h1>המגירה שלי</h1>
+<p>מהחלום הכי טוב להכי גרוע</p>
+<div class="row" style="margin-top:12px"><button class="soft" id="back">→ חזרה להקלטה</button></div>
+<div id="list"></div>
+</section>
+
+<p id="msg" role="status" style="margin-top:16px;font-weight:500"></p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CHUNK=60000, MAX_BYTES=3e6, MAX_SEC=300;
+let db=null, uid=null, dreams=[], recorder=null, timer=null, draft=null, rating=0, loaded=false;
+const say=t=>{$('msg').textContent=t};
+const show=id=>{for(const s of ['home','save','drawer'])$(s).hidden=s!==id;say('');scrollTo(0,0)};
+const col=()=>db.collection('data/users/'+uid);
+const chunkRef=(id,i)=>db.doc(`data/users/${uid}/${id}/chunks/${i}`);
+
+for(let i=1;i<=10;i++){
+  const b=document.createElement('button');b.textContent='★';b.ariaLabel=i+' כוכבים';
+  b.onclick=()=>setRating(i);$('stars').append(b);
+}
+function setRating(n){rating=n;[...$('stars').children].forEach((b,i)=>b.classList.toggle('lit',i<n));$('score').textContent=n?n+' מתוך 10':'עוד לא דירגת'}
+
+function toSave(blob){
+  if(!blob.size)return say('ההקלטה יצאה ריקה, אפשר לנסות שוב');
+  if(blob.size>MAX_BYTES)return say('הקובץ גדול מדי. כדאי להקליט קטע קצר יותר');
+  draft={blob,url:URL.createObjectURL(blob)};
+  $('preview').src=draft.url;$('name').value='';setRating(0);show('save');
+}
+
+$('rec').onclick=async()=>{
+  if(recorder){recorder.stop();return}
+  $('rec').disabled=true;say('');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const parts=[], r=new MediaRecorder(stream,{audioBitsPerSecond:24000});
+    r.ondataavailable=e=>parts.push(e.data);
+    r.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());clearInterval(timer);recorder=null;
+      $('rec').classList.remove('on');$('recText').textContent='הקלטת חלום';$('time').textContent='';
+      toSave(new Blob(parts,{type:r.mimeType}));
+    };
+    r.start();recorder=r;const start=Date.now();
+    $('rec').classList.add('on');$('recText').textContent='סיום הקלטה';$('time').textContent='0:00';
+    timer=setInterval(()=>{const s=Math.floor((Date.now()-start)/1000);$('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=MAX_SEC)r.stop()},500);
+  }catch(e){
+    say('אם לא נפתח מקליט, אפשר ללחוץ על הקישור שמתחת לכפתור.');
+    $('file').click();
+  }finally{$('rec').disabled=false}
+};
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)toSave(f)};
+
+const toB64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(blob)});
+function dropDraft(){if(draft)URL.revokeObjectURL(draft.url);draft=null;$('preview').removeAttribute('src')}
+$('discard').onclick=()=>{dropDraft();show('home')};
+$('keep').onclick=async()=>{
+  if(!rating)return say('צריך לבחור דירוג מ־1 עד 10 כוכבים');
+  if(!db)return say(loaded?'אי אפשר לשמור כאן. צריך לפתוח את האפליקציה כשמחוברים לחשבון':'רק רגע, המגירה עדיין נפתחת');
+  $('keep').disabled=true;say('שומר...');
+  try{
+    const data=await toB64(draft.blob), id='d'+Date.now(), n=Math.ceil(data.length/CHUNK);
+    for(let i=0;i<n;i++)await chunkRef(id,i).set({data:data.slice(i*CHUNK,(i+1)*CHUNK)});
+    await col().doc(id).set({name:$('name').value.trim()||'חלום בלי שם',rating,created:Date.now(),chunks:n,type:draft.blob.type});
+    dropDraft();show('drawer');say('החלום נשמר במגירה ✨');
+  }catch(e){say('השמירה לא הצליחה. ההקלטה עדיין כאן, אפשר לנסות שוב')}
+  $('keep').disabled=false;
+};
+
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+const cards=new Map();
+function card(d){
+  const c=el('article','card dream'), head=el('header'), badge=el('span','badge',d.rating+'/10 ');
+  badge.append(el('i',null,'★'));head.append(el('h2',null,d.name),badge);
+  const row=el('div','row'), play=el('button','soft','▶ השמעה'), del=el('button','soft','מחיקה');
+  const audio=el('audio');audio.controls=true;audio.hidden=true;
+  play.onclick=async()=>{
+    play.disabled=true;
+    try{
+      let s='';
+      for(let i=0;i<d.chunks;i++)s+=(await chunkRef(d.id,i).get()).data().data;
+      const bytes=Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+      audio.src=URL.createObjectURL(new Blob([bytes],{type:d.type}));audio.hidden=false;play.hidden=true;
+      audio.play().catch(()=>{});
+    }catch(e){say('לא הצלחתי לטעון את ההקלטה, אפשר לנסות שוב');play.disabled=false}
+  };
+  let armed=false;
+  del.onclick=async()=>{
+    if(!armed){armed=true;del.textContent='בטוח? לחיצה נוספת מוחקת';setTimeout(()=>{armed=false;del.textContent='מחיקה'},4000);return}
+    del.disabled=true;
+    try{await col().doc(d.id).delete();for(let i=0;i<d.chunks;i++)await chunkRef(d.id,i).delete()}
+    catch(e){say('המחיקה לא הצליחה, אפשר לנסות שוב');del.disabled=false}
+  };
+  row.append(play,del);
+  c.append(head,el('small',null,new Date(d.created).toLocaleDateString('he-IL')),row,audio);
+  return c;
+}
+function render(){
+  const list=$('list');
+  dreams.sort((a,b)=>b.rating-a.rating||b.created-a.created);
+  if(!dreams.length){cards.clear();list.replaceChildren(el('p','card',loaded?'המגירה עוד ריקה. החלום הראשון מחכה לך 🌙':'פותח את המגירה...'));return}
+  const keep=new Set(dreams.map(d=>d.id));
+  for(const id of cards.keys())if(!keep.has(id))cards.delete(id);
+  const nodes=dreams.map(d=>{if(!cards.has(d.id))cards.set(d.id,card(d));return cards.get(d.id)});
+  [...list.children].forEach(n=>{if(!nodes.includes(n))n.remove()});
+  nodes.forEach((n,i)=>{if(list.children[i]!==n)list.insertBefore(n,list.children[i]||null)});
+}
+$('open').onclick=()=>{if(recorder)return say('קודם מסיימים את ההקלטה');show('drawer');render()};
+$('back').onclick=()=>show('home');
+
+(async()=>{
+  try{
+    const [d,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+    const id=user&&await user.id();
+    if(d&&id){db=d;uid=id;col().onSnapshot(s=>{dreams=s.docs.map(x=>({...x.data(),id:x.id}));loaded=true;render()},()=>say('לא הצלחתי לטעון את המגירה'));return}
+  }catch(e){}
+  loaded=true;render();say('כדי לשמור חלומות צריך לפתוח את האפליקציה כשמחוברים לחשבון');
+})();
+</script>
+</body>
+</html>
